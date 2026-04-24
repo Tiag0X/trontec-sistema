@@ -1,0 +1,18 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3030",
+      "localStorage": [
+        {
+          "name": "uber_control_token",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6InViZXItMSIsImVtYWlsIjoidGlhZ29AdHJvbnRlYy5jb20uYnIiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NzY5OTYyNDgsImV4cCI6MTc3NzAyNTA0OH0.vFEr6nlCkSfx13lLy8-5npehpwohvu8Xz2KG2_AZHtw"
+        },
+        {
+          "name": "trontec-auth-storage",
+          "value": "{\"state\":{\"token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6InViZXItMSIsImVtYWlsIjoidGlhZ29AdHJvbnRlYy5jb20uYnIiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3NzY5OTYyNDgsImV4cCI6MTc3NzAyNTA0OH0.vFEr6nlCkSfx13lLy8-5npehpwohvu8Xz2KG2_AZHtw\",\"user\":{\"id\":\"uber-1\",\"name\":\"Administrador\",\"email\":\"tiago@trontec.com.br\",\"role\":\"admin\",\"isActive\":true,\"createdAt\":\"2026-04-16 06:00:12\",\"updatedAt\":\"2026-04-16 06:00:12\"},\"isAuthenticated\":true,\"permissions\":[\"admin\"]},\"version\":0}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import {defineConfig, loadEnv} from 'vite';
+
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, '.', '');
+  return {
+    plugins: [react(), tailwindcss()],
+    define: {
+      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+    },
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, '.'),
+      },
+    },
+    server: {
+      allowedHosts: ['trontec-proposta.autosnexus.app'],
+      // HMR is disabled in AI Studio via DISABLE_HMR env var.
+      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      hmr: env.DISABLE_HMR !== 'true',
+      proxy: {
+        '/api': {
+          target: env.BACKEND_URL || `http://127.0.0.1:${env.PORT || '4001'}`,
+          changeOrigin: true,
+        },
+      },
+      port: 3030,
+    },
+    preview: {
+      port: 3030,
+      host: '0.0.0.0',
+      allowedHosts: ['trontec-proposta.autosnexus.app'],
+      proxy: {
+        '/api': {
+          target: env.BACKEND_URL || `http://127.0.0.1:${env.PORT || '4001'}`,
+          changeOrigin: true,
+        },
+      },
+    },
+  };
+});
