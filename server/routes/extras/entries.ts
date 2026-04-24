@@ -69,25 +69,27 @@ router.get('/', requireAuth, async (req, res) => {
 router.post('/', requireAuth, async (req, res) => {
   try {
     const data = req.body;
+    console.log('[BACKEND /api/extras POST] Received data:', data);
+
     const id = `ext-${Date.now()}`;
     const now = new Date().toISOString();
 
     await db.insert(extraEntries).values({
       id,
       date: data.data,
-      employeeId: data.colaboradorId,
-      condominiumId: data.condominioId,
-      reasonId: data.motivoId,
+      employeeId: data.colaborador_id || data.colaboradorId,
+      condominiumId: data.condominio_id || data.condominioId,
+      reasonId: data.motivo_id || data.motivoId,
       department: data.setor || 'Portaria',
-      responsibleEmployeeId: data.responsavelId || data.colaboradorId,
-      entryTime: data.horaEntrada || null,
-      exitTime: data.horaSaida || null,
-      costAmount: Number(data.valorCusto) || 0,
-      billingAmount: Number(data.valorVenda) || 0,
-      chargeCondominium: data.cobrarCondominio || false,
-      ownTransport: data.transporteProprio || false,
+      responsibleEmployeeId: data.responsavel_id || data.responsavelId || data.colaborador_id || data.colaboradorId,
+      entryTime: data.horario_entrada || data.horaEntrada || null,
+      exitTime: data.horario_saida || data.horaSaida || null,
+      costAmount: Number(data.valor || data.valorCusto) || 0,
+      billingAmount: Number(data.valor_faturamento || data.valorVenda) || 0,
+      chargeCondominium: Boolean(data.cobrar_condominio ?? data.cobrarCondominio ?? false),
+      ownTransport: Boolean(data.conducao_propria ?? data.transporteProprio ?? false),
       status: 'Pendente',
-      notes: data.observacoes || null,
+      notes: data.observacao || data.observacoes || null,
       createdByUserId: (req as any).user.id,
       createdAt: now,
       updatedAt: now,

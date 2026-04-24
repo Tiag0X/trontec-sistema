@@ -44,7 +44,7 @@ export default function LancamentoServico() {
 
   const fetchData = async () => {
     try {
-      const headers = { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+      const headers = { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       const [ps, colabs, conds, mots] = await Promise.all([
         fetch('/api/prestadores/cadastro?ativo=true', { headers }).then(r => r.json()),
         fetch('/api/extras/colaboradores', { headers }).then(r => r.json()),
@@ -74,7 +74,7 @@ export default function LancamentoServico() {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}`
+          'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}`
         },
         body: JSON.stringify(formData)
       })
