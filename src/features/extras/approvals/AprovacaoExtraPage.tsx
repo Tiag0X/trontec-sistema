@@ -30,7 +30,7 @@ export default function AprovacaoExtra() {
   const fetchExtras = async () => {
     try {
       const response = await fetch('/api/extras?status=Pendente', {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+        headers: { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       })
       if (response.ok) {
         const data = await response.json()
@@ -51,10 +51,10 @@ export default function AprovacaoExtra() {
 
     try {
       const response = await fetch(`/api/extras/${id}/aprovar`, {
-        method: 'POST',
+        method: 'PATCH',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}`
+          'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}`
         },
         body: JSON.stringify({ aprovado, justificativa })
       })

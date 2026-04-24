@@ -27,7 +27,7 @@ export default function PagamentoExtras() {
   const fetchAprovados = async () => {
     try {
       setLoading(true)
-      const headers = { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+      const headers = { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       // Filtramos apenas os aprovados
       const response = await fetch('/api/extras?status=Aprovado', { headers })
       const data = await response.json()
@@ -45,8 +45,8 @@ export default function PagamentoExtras() {
     setProcessing(id)
     try {
       const response = await fetch(`/api/extras/${id}/pagar`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       })
       
       if (response.ok) {

@@ -1,23 +1,35 @@
-// @ts-nocheck
-import { useState, useEffect } from 'react'
-import { PlusCircle, Calculator, User, TrendingUp } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { PlusCircle, Calculator, TrendingUp, User } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../../store/authStore'
 
-interface TipoExtra {
-  id: string,
-  nome: string,
-  valor_hora: number,
-  valor_6h: number,
-  valor_12h: number,
-  valor_venda: number,
-  valor_venda_6h: number,
-  valor_venda_12h: number
+interface Colaborador {
+  id: string
+  nome: string
+  cpf?: string
+  setor?: string
 }
 
-interface Colaborador { id: string, nome: string, cpf: string, setor: string, ativo?: boolean }
-interface Condominio { id: string, nome: string }
-interface Motivo { id: string, nome: string }
+interface Condominio {
+  id: string
+  nome: string
+}
+
+interface Motivo {
+  id: string
+  nome: string
+}
+
+interface TipoExtra {
+  id: string
+  nome: string
+  valor_hora: number
+  valor_venda: number
+  valor_6h: number
+  valor_12h: number
+  valor_venda_6h: number
+  valor_venda_12h: number
+}
 
 export default function LancamentoExtra() {
   const navigate = useNavigate()
@@ -53,15 +65,11 @@ export default function LancamentoExtra() {
     fetchData()
   }, [])
 
-  useEffect(() => {
-    if (user) {
-      setFormData(prev => ({ ...prev, responsavel_id: String(user.id) }))
-    }
-  }, [user])
+  
 
   const fetchData = async () => {
     try {
-      const headers = { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+      const headers = { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       const [colabs, conds, mots, precos] = await Promise.all([
         fetch('/api/extras/colaboradores', { headers }).then(r => r.json()),
         fetch('/api/extras/condominios', { headers }).then(r => r.json()),
@@ -84,43 +92,24 @@ export default function LancamentoExtra() {
       const [h1, m1] = formData.horario_entrada.split(':').map(Number)
       const [h2, m2] = formData.horario_saida.split(':').map(Number)
 
-      let diffMin = (h2 * 60 + m2) - (h1 * 60 + m1)
-      if (diffMin < 0) diffMin += 24 * 60 // Tratamento para virada de dia
+      let horas = h2 - h1 + (m2 - m1) / 60
+      if (horas < 0) horas += 24 // Virada de noite
 
-      const horas = diffMin / 60
-      const preco = tiposExtra.find(t => t.nome === formData.setor)
+      const tipo = tiposExtra.find(t => t.nome === formData.setor)
 
-      if (preco) {
-        // Cálculo de Custo (O que paga)
+      if (tipo) {
         let totalCusto = 0
-        const vH = Number(preco.valor_hora)
-        const v6 = Number(preco.valor_6h)
-        const v12 = Number(preco.valor_12h)
-
-        if (v12 > 0 && horas > 12) {
-          totalCusto = v12 + (horas - 12) * vH
-        } else if (v12 > 0 && horas > 6) {
-          totalCusto = v12
-        } else if (v6 > 0 && horas > 0) {
-          totalCusto = v6
-        } else {
-          totalCusto = horas * vH
-        }
-
-        // Cálculo de Venda (O que cobra)
         let totalVenda = 0
-        const vvH = Number(preco.valor_venda)
-        const vv6 = Number(preco.valor_venda_6h)
-        const vv12 = Number(preco.valor_venda_12h)
 
-        if (vv12 > 0 && horas > 12) {
-          totalVenda = vv12 + (horas - 12) * vvH
-        } else if (vv12 > 0 && horas > 6) {
-          totalVenda = vv12
-        } else if (vv6 > 0 && horas > 0) {
-          totalVenda = vv6
+        if (horas <= 6 && tipo.valor_6h > 0) {
+          totalCusto = tipo.valor_6h
+          totalVenda = tipo.valor_venda_6h
+        } else if (horas <= 12 && tipo.valor_12h > 0) {
+          totalCusto = tipo.valor_12h
+          totalVenda = tipo.valor_venda_12h
         } else {
-          totalVenda = horas * vvH
+          totalCusto = horas * tipo.valor_hora
+          totalVenda = horas * tipo.valor_venda
         }
 
         setFormData(prev => ({
@@ -140,13 +129,15 @@ export default function LancamentoExtra() {
 
       // Se não temos ID mas temos nome, cadastrar novo colaborador agora
       if (!finalColaboradorId && colaboradorNome.trim()) {
+        const payload = { nome: colaboradorNome.trim(), setor: formData.setor || 'Portaria' };
+        console.log('Sending new colaborador payload:', payload);
         const responseColab = await fetch('/api/extras/colaboradores', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}`
+            'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}`
           },
-          body: JSON.stringify({ nome: colaboradorNome.trim(), setor: formData.setor })
+          body: JSON.stringify(payload)
         })
 
         if (responseColab.ok) {
@@ -161,17 +152,22 @@ export default function LancamentoExtra() {
         throw new Error('Por favor, selecione ou digite o nome de um colaborador.')
       }
 
+      const postData = { ...formData, colaborador_id: finalColaboradorId }
+      console.log('Sending final extra data:', postData)
+
       const response = await fetch('/api/extras', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}`
+          'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}`
         },
-        body: JSON.stringify({ ...formData, colaborador_id: finalColaboradorId })
+        body: JSON.stringify(postData)
       })
       if (response.ok) {
         navigate('/extras/dashboard')
       } else {
+        const data = await response.json();
+        console.error('Erro backend:', data);
         alert('Erro ao salvar lançamento.')
       }
     } catch (error: any) {
@@ -226,7 +222,6 @@ export default function LancamentoExtra() {
                   setFormData({
                     ...formData,
                     colaborador_id: '',
-                    setor: '',
                     cpf: ''
                   })
                 }
@@ -239,7 +234,7 @@ export default function LancamentoExtra() {
           </div>
 
           {/* Seleção manual de tipo se o colaborador não tiver um definido ou for novo */}
-          {(formData.setor === '') && (
+          {(formData.setor === '' || true) && (
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">Tipo de Extra (Obrigatório)</label>
               <select

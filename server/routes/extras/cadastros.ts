@@ -6,10 +6,6 @@ import { eq, sql } from 'drizzle-orm';
 
 const router = express.Router();
 
-// ═══════════════════════════════════════════════════
-// CONDOMINIOS — Proxy que lê de "clients" (CRM)
-// Mantém compatibilidade com frontend legado
-// ═══════════════════════════════════════════════════
 router.get('/condominios', requireAuth, async (_req, res) => {
   try {
     const items = await db.select({
@@ -24,13 +20,10 @@ router.get('/condominios', requireAuth, async (_req, res) => {
     return res.json(items);
   } catch (err) {
     console.error('Error GET /api/extras/condominios:', err);
-    return res.status(500).json({ error: 'Failed to list condominios (from clients)' });
+    return res.status(500).json({ error: 'Failed to list condominios' });
   }
 });
 
-// ═══════════════════════════════════════════════════
-// COLABORADORES (Employees)
-// ═══════════════════════════════════════════════════
 router.get('/colaboradores', requireAuth, async (req, res) => {
   try {
     const showAll = req.query.all === 'true';
@@ -53,6 +46,7 @@ router.get('/colaboradores', requireAuth, async (req, res) => {
 });
 
 router.post('/colaboradores', requireAuth, async (req, res) => {
+  console.log('[BACKEND /api/extras/colaboradores POST] Received data:', req.body);
   const { nome, cpf, setor } = req.body;
   if (!nome) return res.status(400).json({ error: 'Nome é obrigatório' });
   
@@ -65,6 +59,7 @@ router.post('/colaboradores', requireAuth, async (req, res) => {
     });
     return res.json({ id });
   } catch (err) {
+    console.error('Error POST /api/extras/colaboradores:', err);
     return res.status(500).json({ error: 'Failed to create' });
   }
 });
@@ -96,9 +91,6 @@ router.patch('/colaboradores/:id/status', requireAuth, async (req, res) => {
   }
 });
 
-// ═══════════════════════════════════════════════════
-// MOTIVOS (Reasons)
-// ═══════════════════════════════════════════════════
 router.get('/motivos', requireAuth, async (req, res) => {
   try {
     const showAll = req.query.all === 'true';
@@ -160,9 +152,6 @@ router.patch('/motivos/:id/status', requireAuth, async (req, res) => {
   }
 });
 
-// ═══════════════════════════════════════════════════
-// PRECOS (Extra Prices) — Migrado para Drizzle ORM
-// ═══════════════════════════════════════════════════
 router.get('/precos', requireAuth, async (req, res) => {
   try {
     const showAll = req.query.all === 'true';

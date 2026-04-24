@@ -32,7 +32,7 @@ export default function PagamentoPrestadores() {
   const fetchAprovados = async () => {
     try {
       setLoading(true)
-      const headers = { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+      const headers = { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       const response = await fetch('/api/prestadores/servicos?status=Aprovado', { headers })
       const data = await response.json()
       setServicos(Array.isArray(data) ? data : [])
@@ -50,7 +50,7 @@ export default function PagamentoPrestadores() {
     try {
       const response = await fetch(`/api/prestadores/servicos/${id}/pagar`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+        headers: { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       })
       
       if (response.ok) {

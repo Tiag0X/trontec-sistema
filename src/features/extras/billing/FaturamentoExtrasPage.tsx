@@ -28,7 +28,7 @@ export default function FaturamentoExtras() {
   const fetchFaturaveis = async () => {
     try {
       setLoading(true)
-      const headers = { 'Authorization': `Bearer ${localStorage.getItem('uber_control_token')}` }
+      const headers = { 'Authorization': `Bearer ${JSON.parse(localStorage.getItem('trontec-auth-storage') || '{}')?.state?.token}` }
       
       const inicio = `${filtroMes}-01`
       const fim = `${filtroMes}-31`
